@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Navigation Demo</title>
+    <style>
+        /* --- Basic Reset & Layout --- */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            background-color: #f0f2f5;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: 250px;
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+        }
+
+        .nav-link {
+            padding: 10px;
+            color: #b0c4de;
+            text-decoration: none;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #34495e;
+            color: white;
+        }
+
+        /* --- Main Content Area --- */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- Chat Widget --- */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .chat-header {
+            background: #007bff;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-messages {
+            height: 300px;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.ai {
+            background: #e9ecef;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+
+        .message.user {
+            background: #007bff;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+
+        .chat-input-area {
+            padding: 10px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 5px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .chat-input-area button {
+            padding: 10px 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .chat-input-area button:hover {
+            background: #0056b3;
+        }
+
+        /* Typing Indicator */
+        .typing {
+            font-style: italic;
+            color: #888;
+            font-size: 12px;
+            margin-left: 15px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>MyApp</h2>
+        <div class="nav-link active" onclick="router('home')">🏠 Dashboard</div>
+        <div class="nav-link" onclick="router('settings')">⚙️ Settings</div>
+        <div class="nav-link" onclick="router('contact')">📞 Contact Support</div>
+    </div>
+
+    <div class="main-content">
+
+        <div id="home" class="page active">
+            <h1>Dashboard</h1>
+            <div class="card">
+                <h3>Welcome back, User!</h3>
+                <p>Here is your daily activity overview.</p>
+            </div>
+            <div class="card">
+                <h3>Recent Stats</h3>
+                <p>Sales: +20% <br> Visitors: 1,200</p>
+            </div>
+        </div>
+
+        <div id="settings" class="page">
+            <h1>Settings</h1>
+            <div class="card">
+                <h3>Account Security</h3>
+                <p>Change your password or enable 2FA here.</p>
+                <button style="padding:5px 10px; margin-top:10px;">Update Password</button>
+            </div>
+            <div class="card">
+                <h3>Notifications</h3>
+                <p>Manage your email preferences.</p>
+            </div>
+        </div>
+
+        <div id="contact" class="page">
+            <h1>Contact Support</h1>
+            <div class="card">
+                <h3>Need help?</h3>
+                <p>Email us at help@myapp.com or call 555-0123.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="chat-widget">
+        <div class="chat-header">
+            <span>AI Assistant</span>
+            <small>● Online</small>
+        </div>
+        <div class="chat-messages" id="chatBox">
+            <div class="message ai">Hello! I can navigate this website for you. Try asking "Take me to settings" or "I
+                need help".</div>
+        </div>
+        <div class="typing" id="typingIndicator">AI is thinking...</div>
+        <form class="chat-input-area" onsubmit="handleChat(event)">
+            <input type="text" id="userInput" placeholder="Type a command..." autocomplete="off">
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+    <script>
+        // 1. THE ROUTER: Handles switching "Pages"
+        function router(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+
+            // Show target page
+            document.getElementById(pageId).classList.add('active');
+
+            // Highlight sidebar
+            // (Simple logic to match sidebar index)
+            const index = ['home', 'settings', 'contact'].indexOf(pageId);
+            if (index !== -1) {
+                document.querySelectorAll('.nav-link')[index].classList.add('active');
+            }
+        }
+
+        // 2. THE CHAT LOGIC
+        function handleChat(e) {
+            e.preventDefault();
+            const inputField = document.getElementById('userInput');
+            const message = inputField.value.trim();
+            if (!message) return;
+
+            // Add User Message
+            addMessage(message, 'user');
+            inputField.value = '';
+
+            // Show Typing Indicator
+            document.getElementById('typingIndicator').style.display = 'block';
+
+            // Simulate Network Delay (1 second)
+            setTimeout(() => {
+                document.getElementById('typingIndicator').style.display = 'none';
+                processAI(message);
+            }, 800);
+        }
+
+        function addMessage(text, sender) {
+            const chatBox = document.getElementById('chatBox');
+            const div = document.createElement('div');
+            div.classList.add('message', sender);
+            div.textContent = text;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight; // Auto scroll to bottom
+        }
+
+        // 3. THE "MOCK" AI BRAIN
+        // In a real app, this function would call the OpenAI API
+        function processAI(userText) {
+            const text = userText.toLowerCase();
+            let response = "";
+            let destination = null;
+
+            // --- INTENT DETECTION (Simple Keyword Matching) ---
+
+            // Intent: Settings
+            if (text.includes("setting") || text.includes("password") || text.includes("account") || text.includes("profile")) {
+                response = "Sure, I'll take you to the Settings page.";
+                destination = 'settings';
+            }
+            // Intent: Home/Dashboard
+            else if (text.includes("home") || text.includes("dashboard") || text.includes("main") || text.includes("start")) {
+                response = "Navigating to the Dashboard.";
+                destination = 'home';
+            }
+            // Intent: Contact/Help
+            else if (text.includes("help") || text.includes("support") || text.includes("contact") || text.includes("phone")) {
+                response = "Opening the Support center for you.";
+                destination = 'contact';
+            }
+            // Fallback
+            else {
+                response = "I'm sorry, I didn't understand. Try 'Go to settings' or 'Show dashboard'.";
+            }
+
+            // Send AI Response
+            addMessage(response, 'ai');
+
+            // TRIGGER NAVIGATION if a destination was found
+            if (destination) {
+                setTimeout(() => {
+                    router(destination);
+                }, 500); // Small delay for effect
+            }
+        }
+    </script>
+
+</body>
+
+</html>
